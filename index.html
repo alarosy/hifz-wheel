@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl" data-site>
 <head>
 <meta charset="utf-8">
+<script>addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.wheelInstall=e;dispatchEvent(new Event("wheelinstall"))})</script>
 <title>العجلة</title>
 <meta name="description" content="متتبّع لحفظ القرآن ومراجعته: صفحة جديدة، ثم القريب، ثم القديم من مؤشر يدور، ثم الكتابة.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -38,7 +39,7 @@ bdi{font-variant-numeric:tabular-nums}
 .hero[data-s=new]{--c:var(--new)}.hero[data-s=near]{--c:var(--near);--on:#1b1504}.hero[data-s=old]{--c:var(--old)}.hero[data-s=write]{--c:var(--write)}.hero[data-s=done]{--c:var(--night)}
 .top{width:100%;display:flex;justify-content:space-between;align-items:center;min-height:44px;font-size:14px}
 .top h1{font-size:21px;font-weight:700}
-.sync{display:inline-flex;align-items:center;gap:7px;text-align:start}
+.sync{display:inline-flex;white-space:nowrap;align-items:center;gap:7px;text-align:start}
 .sync i{width:8px;height:8px;border-radius:50%;border:2px solid currentColor;flex:none}
 .sync.ok i{background:currentColor}
 .stage{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
@@ -130,10 +131,18 @@ textarea{width:100%;min-height:92px;resize:vertical;direction:ltr;text-align:sta
 details{border-top:1px solid var(--line);padding-block:12px}summary{cursor:pointer;font-weight:500;min-height:28px}
 details ol,details p{margin:8px 0 0;padding-inline-start:22px;color:var(--soft)}details p{padding:0}
 
+/* install bar */
+.inst{display:flex;align-items:center;gap:12px;min-height:68px;padding:10px 16px;padding-inline-end:6px;background:var(--night);color:#fff}
+.inst svg{width:28px;height:28px;flex:none}.inst p{flex:1;font-size:15px;line-height:1.5;font-weight:500}
+.inst .go2{flex:none;min-height:48px;padding:6px 22px;border-radius:14px;background:#fff;color:#17181c;font-weight:600;font-size:17px}
+.inst .no{flex:none;width:44px;min-height:48px;font-size:24px;line-height:1}
+.inst :focus-visible{outline-color:#fff}
+.offer .hero{min-height:calc(100svh - 186px)}.offer .wheel{width:min(100%,318px,38svh)}
+
 /* sheet, toast, loading */
 dialog{border:0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));background:var(--bg);color:var(--ink);width:min(100%,520px);max-width:none;margin:auto auto 0;border-radius:22px 22px 0 0;max-height:80svh;overflow:auto}
 dialog::backdrop{background:rgb(0 0 0/.5)}
-dialog h2{font-size:23px}
+dialog h2{font-size:23px}dialog p+p,dialog ol{margin:8px 0 0}dialog ol{padding-inline-start:22px}
 .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px;margin-block:14px}
 .chips button{min-height:48px;border-radius:12px;border:1.5px solid var(--line);font-variant-numeric:tabular-nums;font-weight:500}
 .chips button[aria-pressed=true]{background:var(--dotnew);border-color:var(--dotnew);color:light-dark(#fff,#1d0703)}
@@ -147,7 +156,7 @@ dialog h2{font-size:23px}
   .app{display:grid;grid-template-columns:minmax(420px,1fr) minmax(480px,1.05fr);min-height:100vh}
   .app:not([data-tab=round]) .hero,.hero{display:flex}
   .hero{position:sticky;top:0;height:100vh;min-height:620px;padding:18px 40px 34px}
-  .wheel{width:min(100%,430px,50vh)}
+  .wheel,.offer .wheel{width:min(100%,430px,50vh)}.offer .hero{min-height:620px}.inst{padding-inline:40px 24px}.inst p{flex:none}.inst .no{margin-inline-start:auto}
   .stage{gap:20px}.say h2{font-size:38px}
   .side{max-width:720px;width:100%;padding:18px 48px 60px;margin-inline:0 auto}
   .nav{position:static;border:0;padding:0;margin-bottom:26px;display:flex;gap:26px;border-bottom:1px solid var(--line)}
@@ -166,6 +175,11 @@ dialog h2{font-size:23px}
 <div class="wait" id="wait">
   <svg viewBox="0 0 92 92" fill="#fff" aria-hidden="true"><circle cx="46" cy="8" r="7"/><circle cx="13" cy="27" r="7" opacity=".8"/><circle cx="13" cy="65" r="7" opacity=".6"/><circle cx="46" cy="84" r="7" opacity=".45"/><circle cx="79" cy="65" r="7" opacity=".3"/><circle cx="79" cy="27" r="7" opacity=".18"/></svg>
   <p id="waitmsg" role="status">أفتح سجلّك</p>
+</div>
+<div class="inst" id="inst" hidden>
+  <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6v18M12.5 17l7.5 7.5 7.5-7.5M8 33h24"/></svg>
+  <p>العجلة على شاشتك، وتفتح بلا إنترنت</p>
+  <button type="button" class="go2" id="instgo">ثبّتها</button><button type="button" class="no" id="instno" aria-label="أخفِ زر التثبيت">×</button>
 </div>
 <div class="app" id="app" data-tab="round" hidden>
   <main class="hero" id="hero">
@@ -193,6 +207,7 @@ dialog h2{font-size:23px}
 </div>
 <dialog id="sheet" aria-labelledby="sheett"></dialog>
 <div class="toast" id="toast" role="status" hidden><span></span><button type="button">تراجع</button></div>
+<script src="firebase-config.js"></script>
 <script>
 /* The wheel's rules. Pure functions only: plan(), apply() and forecast() never touch the page or storage. */
 "use strict";
@@ -290,6 +305,30 @@ function apply(st, op) {
   return normalize(s);
 }
 
+/* Joins two records that grew apart, such as a phone and a computer used before signing in. Nothing recorded is dropped:
+   the log holds every round of both, and the position is that of the record that got further. */
+function merge(a, b) {
+  a = normalize(a); b = normalize(b);
+  const plain = s => JSON.stringify({...s, log: s.log.map(({b, ...e}) => e)}), fresh = plain(normalize(START));
+  if (plain(a) === fresh) return b;
+  if (plain(b) === fresh) return a;
+  const end = s => s.log.at(-1)?.t || 0, rank = s => [s.page, s.log.length, Object.keys(s.done).length, end(s)];
+  const ra = rank(a), rb = rank(b), i = ra.findIndex((v, k) => v !== rb[k]), [top, other] = i >= 0 && ra[i] > rb[i] ? [a, b] : [b, a];
+  const key = e => e.t + "/" + e.p + "/" + JSON.stringify(e.o), have = new Set(top.log.map(key)), added = other.log.filter(e => !have.has(key(e)));
+  const s = structuredClone(top);
+  if (added.length) {
+    s.log = [...s.log, ...structuredClone(added)].sort((x, y) => x.t - y.t || x.n - y.n);
+    s.round = top.round + added.length;
+    s.log.forEach((e, i) => { e.n = Math.max(1, s.round - s.log.length + i); delete e.b; });   // rounds are renumbered, so none can be undone
+  }
+  for (const p in other.weak) s.weak[p] = Math.max(s.weak[p] || 0, other.weak[p]);
+  if (a.page === b.page && a.ptr === b.ptr) {
+    for (const k in other.done) s.done[k] = Math.max(s.done[k] || 0, other.done[k]);
+    s.reps = Math.max(a.reps, b.reps); s.again = a.again || b.again; s.marks = [...a.marks, ...b.marks];
+  }
+  return normalize(s);
+}
+
 const finishAll = (st, t = 0) => apply(st, {k: "finish", r: st.round, t, s: "old"});
 function forecast(st, n) { const out = []; let s = {...st, again: false, log: []}; for (let i = 0; i < n; i++) { s = {...finishAll(s), log: []}; out.push({round: s.round, page: s.page, plan: plan(s)}); } return out; }
 
@@ -320,19 +359,25 @@ const html = (el, s) => { if (el._h !== s) { el._h = s; el.innerHTML = s; } };
 const text = (el, s) => { if (el.textContent !== s) el.textContent = s; };
 
 /* ---- saving ---- */
+const rid = () => Math.random().toString(36).slice(2, 10);
 let base = null, ops = [], known = false, db = null, mode = "wait", busy = false, retry = 0, lastAt = 0, missed = null;
+/* SITE only: the account this record is joined to, the one it was joined to before, and the loaded sync library */
+let link = null, was = null, cloud = null, user, joining = null, trouble = "", syncedAt = 0;
+const CONFIG = SITE && window.WHEEL_FIREBASE?.apiKey ? window.WHEEL_FIREBASE : null;
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
-const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({base, ops})); } catch {} };
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(SITE ? {base, ops, link, was} : {base, ops})); } catch {} };
+const seen = new Set(), load = m => { base = normalize(m.base); ops = (Array.isArray(m.ops) ? m.ops : []).map(o => ({i: rid(), ...o})); known = true; if (CONFIG) { link = m.link || null; was = m.was || null; } };
 const mirror = read();
-if (mirror?.base) { base = normalize(mirror.base); ops = Array.isArray(mirror.ops) ? mirror.ops : []; known = true; }
+if (mirror?.base) load(mirror);
 if (SITE) known = true;
 let st = null;
 const build = () => { st = ops.reduce(apply, base || normalize(START)); };
 const sameState = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-function change(...list) { ops.push(...list); build(); if (SITE) { base = st; ops = []; navigator.storage?.persist?.().catch(() => {}); } keep(); draw(); flush(); }
+function change(...list) { ops.push(...list.map(o => ({...o, i: rid()}))); build(); if (SITE) { ops.forEach(o => seen.add(o.i)); if (!link && !joining) { base = st; ops = []; } navigator.storage?.persist?.().catch(() => {}); } keep(); draw(); flush(); }
 const timeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), ms))]);
 function later() { mode = "off"; clearTimeout(retry); retry = setTimeout(flush, 20000); drawSync(); }
 async function flush() {
+  if (SITE) return sync();
   if (!db || busy || !ops.length) return drawSync();
   busy = true; mode = "saving"; drawSync();
   const slow = setTimeout(() => { mode = "off"; drawSync(); }, 9000);
@@ -350,7 +395,7 @@ async function flush() {
 }
 function take(snap) { const d = snap.exists ? snap.data() : START; lastAt = d.at || 0; base = normalize(d); if (!snap.metadata?.fromCache) { known = true; mode = "ok"; } keep(); open(); }
 async function connect() {
-  if (SITE) { mode = "local"; return open(); }
+  if (SITE) { mode = link ? "wait" : "local"; open(); if (link) { loadCloud(); setTimeout(() => { if (mode === "wait") { mode = "off"; drawSync(); } }, 10000); } return; }
   const giveUp = setTimeout(() => { if (mode === "wait") { mode = "off"; open(); } }, 10000);
   try { db = window.claude?.use ? await window.claude.use("db") : null; } catch { db = null; }
   if (!db) { clearTimeout(giveUp); mode = "local"; return open(); }
@@ -363,12 +408,106 @@ async function connect() {
   }, () => { clearTimeout(giveUp); mode = "off"; open(); });
   if (known) flush();
 }
+/* ---- the online copy of the standalone site ---- */
+let loading = null;
+function loadCloud() {
+  if (!CONFIG || cloud) return Promise.resolve(cloud);
+  const lib = () => window.WheelCloud ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement("script"); s.src = "sync.js"; s.onload = ok; s.onerror = () => { s.remove(); no(new Error("offline")); }; document.head.append(s); });
+  return loading ??= lib().then(() => { cloud = window.WheelCloud.start(CONFIG, onUser); return cloud; }).catch(() => { if (link) mode = "off"; drawSync(); return null; }).finally(() => { loading = null; });
+}
+function onUser(u) { user = u || null; trouble = ""; if (user) sync(); else { mode = link ? "signin" : "local"; drawSync(); } }
+/* Sends what this device recorded and takes what the others did. One run at a time. */
+async function sync() {
+  if (!CONFIG || busy) return drawSync();
+  if (!cloud) { if (link) loadCloud(); return drawSync(); }
+  if (!user) return drawSync();
+  if (link && link !== user.uid) { was = link; link = null; base = st; ops = []; }
+  if (!link && was && was !== user.uid && joining !== user.uid && JSON.stringify(st) !== JSON.stringify(normalize(START))) return askJoin();
+  busy = true; if (ops.length || !link) mode = "saving"; drawSync();
+  const slow = setTimeout(() => { if (busy) { mode = "off"; drawSync(); } }, 9000);
+  try {
+    const uid = user.uid;
+    if (!link) {
+      joining = uid; const mine = st; base = mine; ops = [];
+      const got = await timeout(cloud.transact(old => old ? merge(mine, old) : mine), 25000);
+      if (user?.uid !== uid) throw new Error("changed");
+      if (ops.length) { base = st; ops = []; busy = false; clearTimeout(slow); return sync(); }   // recorded something meanwhile: join again with it
+      base = normalize(got.state); link = was = uid; joining = null; rest = null; done(got.at);
+    } else if (ops.length) {
+      const sent = new Set(ops.map(o => o.i)), list = ops.slice(), mine = base;
+      const got = await timeout(cloud.transact(old => list.reduce(apply, normalize(old || mine))), 25000);
+      base = normalize(got.state); ops = ops.filter(o => !sent.has(o.i)); done(got.at);
+    } else {
+      const got = await timeout(cloud.read(), 20000);
+      if (got) { if (got.at !== lastAt) base = normalize(got.state); done(got.at); } else { const mine = base; done((await timeout(cloud.transact(old => old || mine), 25000)).at); }
+    }
+  } catch (e) { if (joining) { base = st; ops = []; joining = null; keep(); } mode = String(e?.code).includes("permission") ? "refused" : "off"; clearTimeout(retry); retry = setTimeout(sync, 20000); }
+  clearTimeout(slow); busy = false;
+  if (ops.length && mode === "ok") sync(); else drawSync();
+}
+function done(at) { lastAt = at; syncedAt = Date.now(); known = true; mode = "ok"; keep(); build(); draw(); }
+function askJoin() {
+  mode = "signin"; drawSync();
+  sheet("هذا حساب آخر", `<p>السجل على هذا الجهاز كان مرتبطًا بحساب غير هذا. ماذا تفعل به؟</p>`, [["ادمجه في هذا الحساب", () => { joining = user.uid; sync(); }, "main"], ["افتح سجل هذا الحساب وحده", () => { try { localStorage.setItem(KEY + ".before", JSON.stringify(st)); } catch {} base = normalize(START); ops = []; was = null; build(); sync(); }], ["ألغِ الدخول", () => cloud.signOut()]]);
+}
+const FAIL = {"auth/popup-blocked": "منع المتصفح نافذة الدخول. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.", "auth/network-request-failed": "تعذّر الاتصال. أعد المحاولة حين يعود الإنترنت.", "auth/unauthorized-domain": "عنوان هذا الموقع غير مضاف بعد إلى العناوين المسموح بها في Firebase."};
+function signIn() {
+  cloud.signIn().then(() => say("دخلت، ويُجمع سجلّك الآن"), e => { if (/closed-by-user|cancelled/.test(e?.code)) return; trouble = FAIL[e?.code] || "لم يكتمل الدخول. أعد المحاولة، وسجلّك على هذا الجهاز كما هو."; syncSheet(); });
+}
+async function leave() {
+  if (ops.length) await sync();
+  base = st; ops = []; link = null; mode = "local"; keep(); draw();   // the record stays on this device
+  await cloud?.signOut(); say("خرجت، وسجلّك باقٍ على هذا الجهاز");
+}
+function syncSheet() {
+  const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), m = syncText(), on = link && user;
+  const ago = syncedAt ? ` آخر مزامنة ${new Intl.DateTimeFormat("ar-LY-u-nu-latn", {hour: "numeric", minute: "2-digit"}).format(syncedAt)}.` : "";
+  sheet(m[0], `<p>${m[1]}${on ? ago : ""}</p>${on && user.email ? `<p class="meta"><bdi dir="ltr">${esc(user.email)}</bdi></p>` : ""}${trouble ? `<p class="err" role="alert">${trouble}</p>` : ""}`,
+    on ? [["حسنًا", null, "main"], ["زامن الآن", sync], ["اخرج من الحساب", leave]] : CONFIG ? [["ادخل بحساب Google", signIn, "main"], ["ليس الآن"]] : [["حسنًا", null, "main"]]);
+  trouble = "";
+  const b = $("sheet").querySelector("[data-i='0']");
+  if (!on && CONFIG && !cloud) { b.disabled = true; loadCloud().then(c => { b.disabled = !c; if (!c) b.textContent = "الدخول يحتاج إنترنت"; }); }   // ready before the tap, or the browser blocks the window
+}
+if (SITE) {
+  addEventListener("storage", e => { if (e.key === KEY && e.newValue) { const m = read(); if (busy && Array.isArray(m?.ops)) { ops.push(...m.ops.filter(o => o.i && !seen.has(o.i))); ops.forEach(o => seen.add(o.i)); keep(); build(); draw(); } else if (m?.base) { load(m); ops.forEach(o => seen.add(o.i)); rest = null; build(); draw(); if (link) loadCloud().then(sync); } } });   // another tab, or the installed app
+  setInterval(() => { if (link && !document.hidden) sync(); }, 45000);
+}
 addEventListener("online", () => flush());
-document.addEventListener("visibilitychange", () => { if (!document.hidden) { if (ops.length) flush(); draw(); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { if (ops.length || link) flush(); draw(); } });
 
 /* ---- installing, where the browser offers it ---- */
-let installer = null;
-addEventListener("beforeinstallprompt", e => { e.preventDefault(); installer = e; if (st) drawSet(); });
+let installer = window.wheelInstall || null, installed = false, asking = false;   // caught in the page's head, before anything else loads
+const UA = navigator.userAgent, PHONE = /Android|iPhone|iPad/i.test(UA), alone = () => !!window.matchMedia?.("(display-mode: standalone)").matches || navigator.standalone === true;
+let barOff = (() => { try { return Date.now() - localStorage.getItem(KEY + ".bar") < 7 * 864e5; } catch { return false; } })();
+function drawInstall() {
+  const show = SITE && !installed && !barOff && !alone() && !!(installer || PHONE);
+  $("inst").hidden = !show; document.documentElement.classList.toggle("offer", show);
+}
+function install() {
+  if (!installer) return howToInstall();
+  const p = installer; installer = window.wheelInstall = null;   // the browser lets each offer be used once
+  p.prompt(); p.userChoice?.then(c => { if (c.outcome === "accepted") installed = true; drawInstall(); });
+}
+/* The browser has made no offer: say what to do in this one, and turn into the real button if the offer comes meanwhile. */
+function howToInstall() {
+  const home = "إضافة إلى الشاشة الرئيسية", list = l => `<ol>${l.map(x => `<li>${x}</li>`).join("")}</ol>`, back = [["حسنًا", null, "main"]];
+  const copy = ["انسخ الرابط", () => { try { navigator.clipboard.writeText(location.href.split(/[?#]/)[0]).then(() => say("نُسخ الرابط"), () => say("لم يُنسخ. انسخه من شريط العنوان")); } catch { say("انسخه من شريط العنوان"); } }];
+  if (/iPhone|iPad/i.test(UA)) return sheet("ثبّتها من المتصفح", list(["اضغط زر المشاركة.", `اختر «${home}».`, "اضغط «إضافة»."]), back);
+  if (/; wv\)|FBAN|FBAV|Instagram/i.test(UA)) return sheet("افتحها في كروم أولًا", "<p>هذه نافذة داخل تطبيق آخر، ولا تسمح بالتثبيت. انسخ الرابط، وافتحه في كروم، ثم اضغط زر التثبيت هناك.</p>", [[...copy, "main"], ["حسنًا"]]);
+  if (/SamsungBrowser/i.test(UA)) return sheet("ثبّتها من المتصفح", list(["افتح قائمة المتصفح ☰.", "اختر «إضافة الصفحة إلى».", "اختر «الشاشة الرئيسية»."]), back);
+  if (/Firefox/i.test(UA)) return sheet("ثبّتها من المتصفح", list(["افتح قائمة المتصفح ⋮.", `اختر «تثبيت» أو «${home}».`]), back);
+  asking = true;
+  sheet("لم يعرض المتصفح التثبيت بعد", `<p>قد يعرضه بعد نصف دقيقة من فتح الموقع. اترك هذه النافذة مفتوحة، فإن عرضه ظهر هنا زر «ثبّت الآن».</p><p>وإن لم يظهر:</p>${list(["تأكد أنك لست في التصفح المتخفي، وأن العجلة ليست بين تطبيقاتك.", "اضغط ⋮ واسحب القائمة حتى أعلاها.", `اختر «${home}» ثم «تثبيت».`])}`, [["حسنًا", () => { asking = false; }]]);
+}
+addEventListener("wheelinstall", () => {
+  installer = window.wheelInstall; if (!st) return; drawInstall(); drawSet();
+  if (asking && $("sheet").open) { asking = false; $("sheet").close(); sheet("جاهزة للتثبيت", "<p>اضغط الزر، ثم أكّد في نافذة المتصفح.</p>", [["ثبّت الآن", install, "main"], ["ليس الآن"]]); }
+});
+addEventListener("appinstalled", () => { installed = true; installer = window.wheelInstall = null; drawInstall(); say("ثُبّتت العجلة، وتجد أيقونتها بين تطبيقاتك"); });
+$("instgo").onclick = install;
+$("instno").onclick = () => { barOff = true; try { localStorage.setItem(KEY + ".bar", Date.now()); } catch {} drawInstall(); say("تجد زر التثبيت في «الضبط»"); };
+/* A newer version has just been fetched: show it now rather than on the next visit, if the page was only just opened. */
+if (SITE && navigator.serviceWorker?.controller) navigator.serviceWorker.addEventListener?.("controllerchange", () => { if (performance.now() < 15000 && !$("sheet").open && !busy) location.reload(); }, {once: true});
 if (SITE && "serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 
 /* ---- the timer lives on this device only ---- */
@@ -464,8 +603,13 @@ function drawTimer() {
   b.setAttribute("aria-pressed", ms >= 0);
 }
 const SYNC = {ok: ["محفوظ", "سجلّك محفوظ في حسابك، ويظهر كما هو على هاتفك وحاسوبك."], saving: ["يحفظ", "يُحفظ الآن في حسابك."], off: ["ينتظر الإنترنت", "ما سجّلته محفوظ على هذا الجهاز، ويُرفع إلى حسابك حين يعود الإنترنت والصفحة مفتوحة، أو عند فتحها من جديد."], local: ["على هذا الجهاز فقط", "لم أصل إلى حسابك من هنا، فالتسجيل محفوظ على هذا الجهاز وحده. افتح الصفحة وأنت مسجّل الدخول إلى Claude."], wait: ["يتصل", "يجري الاتصال بحسابك."]};
-if (SITE) SYNC.local = ["على هذا الجهاز", "سجلّك محفوظ في هذا المتصفح وحده، ولا ينتقل بين الهاتف والحاسوب من نفسه. لنقله انسخ السجل من «الضبط»، والصقه في الجهاز الآخر. واحتفظ بنسخة منه، فمسح بيانات المتصفح يمحوه."];
-function drawSync() { const m = mode === "ok" && ops.length ? "saving" : mode; $("sync").className = "sync " + (m === "ok" ? "ok" : ""); text($("sync").lastElementChild, SYNC[m][0]); }
+if (SITE) Object.assign(SYNC, {
+  local: CONFIG ? ["غير متزامن", "سجلّك محفوظ على هذا الجهاز. ادخل بحسابك في Google ليظهر نفسه على هاتفك وحاسوبك، وما سجّلته هنا يُضاف إلى ما في الحساب."] : ["على هذا الجهاز", "سجلّك محفوظ في هذا المتصفح. لنقله إلى جهاز آخر انسخه من «الضبط» والصقه هناك، واحتفظ بنسخة منه."],
+  ok: ["متزامن", "سجلّك محفوظ على الإنترنت، ويظهر كما هو على كل جهاز تدخل منه بهذا الحساب."], saving: ["يزامن", "يُحفظ الآن على الإنترنت."],
+  off: ["ينتظر الإنترنت", "ما سجّلته محفوظ على هذا الجهاز، ويُرفع حين يعود الإنترنت والعجلة مفتوحة."], signin: ["يلزم الدخول", "انتهى دخولك إلى الحساب. ما تسجّله محفوظ على هذا الجهاز، ويُرفع حين تدخل من جديد."],
+  refused: ["تعذّرت المزامنة", "رفضت قاعدة البيانات الحفظ. سجلّك محفوظ على هذا الجهاز، وتُعاد المحاولة من نفسها."]});
+const syncText = () => SYNC[mode === "ok" && ops.length ? "saving" : mode];
+function drawSync() { const m = mode === "ok" && ops.length ? "saving" : mode; $("sync").className = "sync " + (m === "ok" ? "ok" : ""); text($("sync").lastElementChild, SYNC[m][0]); if (CONFIG && $("cs")) { text($("cs"), SYNC[m][1]); text($("cb"), link && user ? "المزامنة والحساب" : "ادخل بحساب Google"); } }
 
 function drawRound(pl) {
   const li = pl.steps.map(s => {
@@ -526,10 +670,11 @@ function drawSet(force) {
   const row = ([k, l, h]) => `<div class="f"><label for="f-${k}">${l}</label>${h ? `<small id="h-${k}">${h}</small>` : ""}<div class="st"><button type="button" data-d="1" data-f="${k}" aria-label="زِد ${l}">+</button><input type="text" inputmode="numeric" id="f-${k}" data-f="${k}" value="${draft[k]}" ${h ? `aria-describedby="h-${k}"` : ""} autocomplete="off"><button type="button" data-d="-1" data-f="${k}" aria-label="أنقِص ${l}">−</button></div></div>`;
   html($("p-set"), `<section><h2>موضعك</h2>${FIELDS.slice(0, 2).map(row).join("")}</section><section><h2>مقدار الدورة</h2><div class="wr" role="radiogroup" aria-labelledby="wl"><span id="wl">كتابة الصفحة بعد حفظها</span><small>تكتبها من حفظك ثم تصحّحها من المصحف. حُسب لها ربع ساعة تقديرًا، حتى تقيسها بالمؤقّت.</small><div>${[[1, "آخر الدورة"], [2, "بعد الحفظ"], [0, "بلا كتابة"]].map(([v, t]) => `<label><input type="radio" name="w" value="${v}"${draft.write === v ? " checked" : ""}><span>${t}</span></label>`).join("")}</div></div>${FIELDS.slice(2).map(row).join("")}
   <div class="card"><p id="pre"></p><div class="row"><button class="btn main" type="button" data-do="save" id="save">احفظ الضبط</button><button class="btn" type="button" data-do="defaults">المقادير الأولى</button></div></div></section>
-  <section><h2>نسخة احتياطية</h2><p class="meta">${SITE ? "السجل محفوظ في هذا المتصفح وحده. انسخه والصقه في جهازك الآخر، أو في ملاحظة عندك." : "انسخ سجلّك كاملًا والصقه في ملاحظة عندك. وللاستعادة الصقه هنا."}</p><div class="row"><button class="btn" type="button" data-do="copy">انسخ السجل</button></div><textarea id="bk" aria-label="نص النسخة الاحتياطية" spellcheck="false" style="margin-top:12px"></textarea><p class="err" id="bkerr" role="alert"></p><button class="btn" type="button" data-do="restore">استعد من النص</button></section>
-  <section>${installer ? `<button class="btn main" type="button" data-do="install" style="margin-bottom:14px">ثبّت العجلة على هذا الجهاز</button>` : ""}<details><summary>ضعها على شاشة هاتفك</summary>${SITE ? `<ol><li>افتح هذه الصفحة في كروم على هاتفك.</li><li>اضغط ⋮ ثم «إضافة إلى الشاشة الرئيسية».</li><li>اختر «تثبيت».</li></ol><p>وبعد أول زيارة تفتح بلا إنترنت.</p>` : `<ol><li>افتح هذه الصفحة في كروم على هاتفك، وأنت مسجّل الدخول إلى Claude.</li><li>اضغط ⋮ ثم «إضافة إلى الشاشة الرئيسية».</li><li>اختر «تثبيت» إن ظهر، أو «إنشاء اختصار».</li></ol>`}</details>
+  ${CONFIG ? `<section><h2>المزامنة</h2><p class="meta" id="cs"></p><div class="row"><button class="btn main" type="button" data-do="sync" id="cb"></button></div></section>` : ""}
+  <section><h2>نسخة احتياطية</h2><p class="meta">${SITE ? "انسخ سجلّك كاملًا واحفظه في ملاحظة عندك، أو الصقه في جهاز آخر لتستعيده فيه." : "انسخ سجلّك كاملًا والصقه في ملاحظة عندك. وللاستعادة الصقه هنا."}</p><div class="row"><button class="btn" type="button" data-do="copy">انسخ السجل</button></div><textarea id="bk" aria-label="نص النسخة الاحتياطية" spellcheck="false" style="margin-top:12px"></textarea><p class="err" id="bkerr" role="alert"></p><button class="btn" type="button" data-do="restore">استعد من النص</button></section>
+  <section>${SITE && !installed && !alone() && (installer || PHONE) ? `<button class="btn main" type="button" data-do="install" style="margin-bottom:14px">ثبّت العجلة على هذا الجهاز</button>` : ""}<details><summary>ضعها على شاشة هاتفك</summary>${SITE ? `<ol><li>افتح هذه الصفحة في كروم على هاتفك.</li><li>اضغط ⋮ ثم «إضافة إلى الشاشة الرئيسية».</li><li>اختر «تثبيت».</li></ol><p>وبعد أول زيارة تفتح بلا إنترنت.</p>` : `<ol><li>افتح هذه الصفحة في كروم على هاتفك، وأنت مسجّل الدخول إلى Claude.</li><li>اضغط ⋮ ثم «إضافة إلى الشاشة الرئيسية».</li><li>اختر «تثبيت» إن ظهر، أو «إنشاء اختصار».</li></ol>`}</details>
   <details><summary>كيف تدور العجلة</summary><p>في كل دورة تحضّر الصفحة الجديدة وتحفظها، وتراجع القريب ثم القديم، ثم تكتبها من حفظك. وبعد كل دورة تدخل الصفحة الجديدة في القريب، وتنتقل أقدم صفحة فيه إلى القديم. ويتقدّم القديم من حيث وقف، فإذا بلغ آخره عاد إلى أول المصحف. إن انقطعت أيامًا أكملت من مكانك، ولا قضاء عليك.</p></details></section>`);
-  drawPre();
+  drawPre(); drawSync();
 }
 function drawPre() { if (!$("pre")) return; text($("pre"), preview()); $("save").disabled = !dirty() || !known; }
 
@@ -538,7 +683,7 @@ function draw() {
   const pl = plan(st);
   drawHero(pl); drawRound(pl); drawMap(pl); drawSet(); drawSync();
 }
-function open() { build(); $("wait").hidden = true; $("app").hidden = false; draw(); }
+function open() { build(); $("wait").hidden = true; $("app").hidden = false; drawInstall(); draw(); }
 
 /* ---- sheets ---- */
 function sheet(title, body, buttons) {
@@ -551,13 +696,14 @@ function markSheet(step) {
   sheet("أين تعثّرت؟", `<p class="meta">${st.set.weak ? `ما تختاره من القديم يعود مع القريب ${cnt(st.set.weak, "round").replace("دورتان", "دورتين")}. والقريب تراجعه كل دورة أصلًا.` : "تُسجَّل مع الدورة."}</p><div class="chips">${list.map(p => `<button type="button" data-m="${p}" aria-pressed="${st.marks.includes(p)}">${p}</button>`).join("")}</div>`, [["تمّ", null, "main"]]);
   $("sheet").querySelectorAll("[data-m]").forEach(b => b.onclick = () => { const v = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", v); change({k: "mark", r, p: +b.dataset.m, v}); });
 }
+$("sheet").addEventListener("close", () => { asking = false; });
 $("sheet").onclick = e => { if (e.target === $("sheet")) $("sheet").close(); };
 
 /* ---- events ---- */
 $("go").onclick = goTap;
 $("timer").onclick = () => { const s = plan(st).now; if (running(s) >= 0) setTimer(null); else setTimer({r: st.round, s, t: Date.now()}); drawTimer(); };
 setInterval(() => { if (timer && !document.hidden) drawTimer(); }, 1000);
-$("sync").onclick = () => { const m = SYNC[mode]; sheet(m[0], `<p>${m[1]}</p>`, [["حسنًا", null, "main"], ...(ops.length && db ? [["حاول الآن", flush]] : [])]); };
+$("sync").onclick = () => { if (SITE) return syncSheet(); const m = SYNC[mode]; sheet(m[0], `<p>${m[1]}</p>`, [["حسنًا", null, "main"], ...(ops.length && db ? [["حاول الآن", flush]] : [])]); };
 function show(t) { tab = t; $("app").dataset.tab = t; for (const b of $("nav").children) b.dataset.tab === t ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); for (const x of ["round", "map", "set"]) $("p-" + x).hidden = x !== t; if (t === "set") drawSet(true); draw(); }
 $("nav").onclick = e => { const b = e.target.closest("[data-tab]"); if (b) { show(b.dataset.tab); window.scrollTo(0, 0); } };
 $("p-round").onclick = e => {
@@ -578,7 +724,8 @@ $("p-set").onchange = e => { const k = e.target.dataset.f; if (k) e.target.value
 $("p-set").onclick = e => {
   const b = e.target.closest("button"); if (!b) return; const k = b.dataset.f, a = b.dataset.do;
   if (k) { setField(k, draft[k] + +b.dataset.d); $("f-" + k).value = draft[k]; }
-  if (a === "install") { const p = installer; installer = null; b.hidden = true; p?.prompt(); }
+  if (a === "sync") syncSheet();
+  if (a === "install") install();
   if (a === "defaults") { Object.assign(draft, DEFAULTS); for (const x in DEFAULTS) if (x === "write") $("p-set").querySelector(`[name=w][value="${DEFAULTS.write}"]`).checked = true; else $("f-" + x).value = DEFAULTS[x]; drawPre(); }
   if (a === "save") {
     const was = {page: st.page, ptr: st.ptr, set: {...st.set}, done: {...st.done}}, {page, ptr, ...set} = draft;
