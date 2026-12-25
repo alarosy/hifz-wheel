@@ -1,0 +1,33 @@
+{
+  "id": "./",
+  "name": "العجلة",
+  "short_name": "العجلة",
+  "description": "متتبّع لحفظ القرآن ومراجعته: صفحة جديدة، ثم القريب، ثم القديم من مؤشر يدور، ثم الكتابة.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1c7450",
+  "theme_color": "#1c7450",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
